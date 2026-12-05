@@ -34,18 +34,28 @@ export default function App() {
   const loadAll = useCallback(async (isRefresh = false) => {
     if (!isRefresh) setLoading(true)
     setTrendingLoading(true)
-    try {
-      const [statsRes, activityRes] = await Promise.all([
-        axios.get(`${API}/stats`, { timeout: 10000 }),
-        axios.get(`${API}/activity`, { timeout: 10000 }),
-      ])
-      setStats(statsRes.data)
-      setActivity(activityRes.data.activity || [])
-    } catch (e) {
-      if (!isRefresh) setError('Failed to load data. Make sure the backend is running.')
-    } finally {
-      if (!isRefresh) setLoading(false)
+    let loaded = false
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const [statsRes, activityRes] = await Promise.all([
+          axios.get(`${API}/stats`, { timeout: 30000 }),
+          axios.get(`${API}/activity`, { timeout: 30000 }),
+        ])
+        setStats(statsRes.data)
+        setActivity(activityRes.data.activity || [])
+        setError(null)
+        loaded = true
+        break
+      } catch (e) {
+        if (attempt < 2) {
+          setError(`Backend is waking up… retrying (${attempt + 1}/3)`)
+          await new Promise(r => setTimeout(r, 5000))
+        } else if (!isRefresh) {
+          setError('Backend is starting up, please wait a moment and refresh.')
+        }
+      }
     }
+    if (!isRefresh) setLoading(!loaded)
 
     try {
       const res = await axios.get(`${API}/trending`, { timeout: 120000 })
