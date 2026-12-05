@@ -95,12 +95,11 @@ def build_base_cache():
 
 def _do_build():
     print("Pre-warming cache...")
-    rows = fetch_last_n_hours(n=6)
+    rows = fetch_last_n_hours(n=6)  # list of (repo_name, hour_dt, count)
     scored = compute_zscore(rows)
 
-    # Unique repos and totals
-    all_repos = set(r["repo_name"] for r in rows)
-    total_events = sum(c for _, _, c in rows)
+    all_repos = set(repo_name for repo_name, _, _ in rows)
+    total_events = sum(count for _, _, count in rows)
 
     cached("stats", {
         "total_repos": len(all_repos),
@@ -109,7 +108,7 @@ def _do_build():
         "hours_analyzed": 6,
     })
 
-    # Hourly activity chart: aggregate by hour
+    # Hourly activity chart
     hour_totals = defaultdict(int)
     for _, hour, count in rows:
         hour_totals[hour.isoformat()] += count
