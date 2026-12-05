@@ -95,7 +95,7 @@ def build_base_cache():
 
 def _do_build():
     print("Pre-warming cache...")
-    rows = fetch_last_n_hours(n=6)  # list of (repo_name, hour_dt, count)
+    rows = fetch_last_n_hours(n=24)  # list of (repo_name, hour_dt, count)
     scored = compute_zscore(rows)
 
     all_repos = set(repo_name for repo_name, _, _ in rows)
@@ -105,7 +105,7 @@ def _do_build():
         "total_repos": len(all_repos),
         "trending_count": sum(1 for r in scored if r["is_trending"]),
         "total_events": total_events,
-        "hours_analyzed": 6,
+        "hours_analyzed": 24,
     })
 
     # Hourly activity chart
