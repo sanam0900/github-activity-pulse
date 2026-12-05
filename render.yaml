@@ -1,17 +1,5 @@
 services:
   - type: web
-    name: github-pulse-backend
-    runtime: python
-    rootDir: backend
-    buildCommand: pip install -r requirements.txt
-    startCommand: python main.py
-    envVars:
-      - key: GITHUB_TOKEN
-        sync: false
-      - key: GOOGLE_API_KEY
-        sync: false
-
-  - type: web
     name: github-pulse-frontend
     runtime: static
     rootDir: frontend
