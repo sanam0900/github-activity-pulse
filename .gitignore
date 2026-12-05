@@ -1,0 +1,11 @@
+.env
+__pycache__/
+*.pyc
+*.gz
+*.json.gz
+node_modules/
+dist/
+.DS_Store
+venv/
+.venv/
+data/
