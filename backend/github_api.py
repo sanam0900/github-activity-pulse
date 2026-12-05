@@ -139,10 +139,12 @@ def get_github_trending(language: str = "", since: str = "daily") -> list[str]:
         return []
 
 
-def enrich_trending(trending_df, min_stars: int = 5) -> list[dict]:
-    """Fetch metadata + README + contributors for each trending repo."""
+def enrich_trending(trending_repos, min_stars: int = 5) -> list[dict]:
+    """Fetch metadata + README + contributors for each trending repo.
+    trending_repos: list of dicts with repo_name, z_score, latest_count, mean_count
+    """
     enriched = []
-    for _, row in trending_df.iterrows():
+    for row in trending_repos:
         meta = get_repo_metadata(row["repo_name"])
         if not meta:
             continue
