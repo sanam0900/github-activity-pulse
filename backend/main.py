@@ -100,7 +100,7 @@ def build_base_cache():
 
 def _do_build():
     print("Pre-warming cache...")
-    raw = fetch_last_n_hours(n=24)
+    raw = fetch_last_n_hours(n=6)
     agg = aggregate_hourly(raw)
     scored = compute_zscore(agg)
 
@@ -108,7 +108,7 @@ def _do_build():
         "total_repos": int(scored["repo_name"].nunique()) if not scored.empty else 0,
         "trending_count": int(scored["is_trending"].sum()) if not scored.empty else 0,
         "total_events": int(agg["count"].sum()) if not agg.empty else 0,
-        "hours_analyzed": 24,
+        "hours_analyzed": 6,
     })
 
     if not agg.empty:
@@ -143,7 +143,7 @@ def _do_build():
             })
         cached("feed", {"events": feed, "hour": str(latest_hour)})
 
-    trending_df = scored.head(15)
+    trending_df = scored.head(8)
     enriched = enrich_trending(trending_df, min_stars=5)
     enriched = add_summaries(enriched)
 
